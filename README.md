@@ -15,20 +15,20 @@ Where sandboxes are not available for an account, every sandbox route answers it
 
 ## Install
 
-From Maven Central: `cloud.redu:redu-sandbox-sdk:0.1.0`, package `cloud.redu.sandbox`. With Maven:
+From Maven Central: `cloud.redu:redu-sandbox-sdk:0.1.1`, package `cloud.redu.sandbox`. With Maven:
 
 ```xml
 <dependency>
   <groupId>cloud.redu</groupId>
   <artifactId>redu-sandbox-sdk</artifactId>
-  <version>0.1.0</version>
+  <version>0.1.1</version>
 </dependency>
 ```
 
 With Gradle:
 
 ```kotlin
-implementation("cloud.redu:redu-sandbox-sdk:0.1.0")
+implementation("cloud.redu:redu-sandbox-sdk:0.1.1")
 ```
 
 ## Quick start

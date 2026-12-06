@@ -20,7 +20,7 @@ import java.util.function.Supplier;
  */
 public final class ReduClient {
     /** This client's version, sent in its User-Agent. */
-    public static final String VERSION = "0.1.0";
+    public static final String VERSION = "0.1.1";
     /** Where the API is when neither {@link Builder#baseUrl} nor REDU_API_BASE says otherwise. */
     public static final String DEFAULT_BASE_URL = "https://console.redu.cloud";
     /** One HTTP request. redu holds a sandbox request up to about 40 s before it answers 202; this leaves room. */

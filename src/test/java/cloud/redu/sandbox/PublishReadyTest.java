@@ -144,7 +144,7 @@ class PublishReadyTest {
         Element p = pom();
         assertEquals("cloud.redu", text(p, "groupId"));
         assertEquals("redu-sandbox-sdk", text(p, "artifactId"));
-        assertEquals("0.1.0", text(p, "version"));
+        assertEquals("0.1.1", text(p, "version"));
         assertEquals(text(p, "version"), ReduClient.VERSION, "ReduClient.VERSION is the POM's version");
         assertEquals("jar", text(p, "packaging"));
         assertFalse(text(p, "name").isEmpty());

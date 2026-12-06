@@ -6,7 +6,7 @@
 
   <groupId>cloud.redu</groupId>
   <artifactId>redu-sandbox-sdk</artifactId>
-  <version>0.1.0</version>
+  <version>0.1.1</version>
   <packaging>jar</packaging>
 
   <name>redu-sandbox-sdk</name>

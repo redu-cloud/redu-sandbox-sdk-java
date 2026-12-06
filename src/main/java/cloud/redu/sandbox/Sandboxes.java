@@ -937,6 +937,7 @@ public final class Sandboxes {
         boolean failedOnce = false;
         ReduException last = null;
         while (true) {
+            long readStarted = System.nanoTime();
             try {
                 RequestState st = getRequest(workflowId);
                 failedOnce = false;
@@ -956,7 +957,13 @@ public final class Sandboxes {
                     throw e;
                 }
             }
-            if (System.nanoTime() + poll.toNanos() - deadline > 0) {
+            // redu holds a read of a request still running up to about 10 s, answering as soon as it ends: after a held
+            // read the next one is sent at once, and only a quick answer waits out the rest of the poll interval.
+            Duration rest = poll.minusNanos(System.nanoTime() - readStarted);
+            if (rest.isNegative()) {
+                rest = Duration.ZERO;
+            }
+            if (System.nanoTime() + rest.toNanos() - deadline > 0) {
                 String hint = "Read it later with getRequest or waitForRequest.";
                 if (kind == RequestKind.CREATE) {
                     hint += " Do not create another sandbox meanwhile, or there will be two.";
@@ -981,7 +988,7 @@ public final class Sandboxes {
                         .hint(hint).request("GET", path).workflowId(workflowId).cause(last).build();
             }
             try {
-                Transport.sleep(poll, "GET", path);
+                Transport.sleep(rest, "GET", path);
             } catch (ReduException e) {
                 throw e.withWorkflowId(workflowId);
             }

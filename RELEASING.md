@@ -35,4 +35,4 @@ only the `release` profile signs and uploads.
    (`-Dgpg.keyname=KEY_ID` picks the key; gpg asks for its passphrase), and uploads them to the Central Portal as one
    deployment. With `autoPublish` false the deployment waits there once it is validated: check it under Deployments in
    the Portal, then publish it (or drop it and deploy again).
-4. Tag the released commit (`git tag v0.1.0`) and push the tag.
+4. Tag the released commit (`git tag v0.1.1`) and push the tag.
