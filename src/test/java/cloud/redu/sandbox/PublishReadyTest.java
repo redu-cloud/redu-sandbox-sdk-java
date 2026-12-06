@@ -214,9 +214,9 @@ class PublishReadyTest {
         assertTrue(Files.isRegularFile(Paths.get("RELEASING.md")), "RELEASING.md, which the README names");
     }
 
-    /** README.md, the POM, RELEASING.md and the library's own sources, whose javadoc a user reads. */
+    /** README.md, docs/reference.md, the POM, RELEASING.md and the library's own sources, whose javadoc a user reads. */
     static List<Path> customerFacing() throws Exception {
-        List<Path> out = new ArrayList<>(List.of(Paths.get("./README.md"), Paths.get("./pom.xml"), Paths.get("./RELEASING.md")));
+        List<Path> out = new ArrayList<>(List.of(Paths.get("./README.md"), Paths.get("./docs/reference.md"), Paths.get("./pom.xml"), Paths.get("./RELEASING.md")));
         for (Path p : NoDashesTest.repoFiles()) {
             if (p.startsWith("./src/main/")) {
                 out.add(p);
@@ -278,13 +278,13 @@ class PublishReadyTest {
      */
     @Test
     void theSecretsWordingSaysWhereAValueIsAndNeverThatNoneIsKept() throws Exception {
-        String md = read("README.md");
+        String md = read("docs/reference.md");
         int start = md.indexOf("\n### Secrets\n");
-        assertTrue(start >= 0, "README.md has no Secrets section");
+        assertTrue(start >= 0, "docs/reference.md has no Secrets section");
         String section = md.substring(start + 1);
         section = section.substring(0, section.indexOf("\n### "));
         Map<String, String> texts = new LinkedHashMap<>();
-        texts.put("README.md, Secrets", section);
+        texts.put("docs/reference.md, Secrets", section);
         texts.put("SecretInput.java", read("src/main/java/cloud/redu/sandbox/SecretInput.java"));
         texts.put("CreateSandboxInput.secrets", javadocBefore("src/main/java/cloud/redu/sandbox/CreateSandboxInput.java",
                 "public CreateSandboxInput secrets(SecretInput... secrets)"));

@@ -14,11 +14,11 @@ import org.junit.jupiter.api.Test;
 
 /** The README's code is the code the tests compile and run. */
 class ReadmeTest {
-    /** The fenced java blocks of the README, in order. */
-    static List<String> readmeBlocks() throws Exception {
+    /** The fenced java blocks of a Markdown file, in order. */
+    static List<String> readmeBlocks(String file) throws Exception {
         List<String> out = new ArrayList<>();
         List<String> cur = null;
-        for (String line : Files.readAllLines(Paths.get("README.md"), StandardCharsets.UTF_8)) {
+        for (String line : Files.readAllLines(Paths.get(file), StandardCharsets.UTF_8)) {
             if (cur == null && line.trim().equals("```java")) {
                 cur = new ArrayList<>();
             } else if (cur != null && line.trim().equals("```")) {
@@ -31,15 +31,15 @@ class ReadmeTest {
         return out;
     }
 
-    /** The blocks between the readme:begin and readme:end comments of ReadmeExamples.java, dedented, in order. */
-    static List<String> exampleBlocks() throws Exception {
+    /** The blocks between the begin and end comments (readme or short) of ReadmeExamples.java, dedented, in order. */
+    static List<String> exampleBlocks(String kind) throws Exception {
         List<String> out = new ArrayList<>();
         List<String> cur = null;
         for (String line : Files.readAllLines(Paths.get("src/test/java/cloud/redu/sandbox/ReadmeExamples.java"),
                 StandardCharsets.UTF_8)) {
-            if (line.trim().equals("// readme:begin")) {
+            if (line.trim().equals("// " + kind + ":begin")) {
                 cur = new ArrayList<>();
-            } else if (line.trim().equals("// readme:end")) {
+            } else if (line.trim().equals("// " + kind + ":end")) {
                 out.add(dedent(cur));
                 cur = null;
             } else if (cur != null) {
@@ -65,13 +65,29 @@ class ReadmeTest {
 
     @Test
     void readmeJavaBlocksAreTheCompiledExamples() throws Exception {
-        List<String> readme = readmeBlocks();
-        List<String> examples = exampleBlocks();
-        assertTrue(readme.size() >= 10, "the README has " + readme.size() + " java blocks");
-        assertEquals(examples.size(), readme.size(), "README java blocks vs ReadmeExamples blocks");
+        List<String> readme = readmeBlocks("docs/reference.md");
+        List<String> examples = exampleBlocks("readme");
+        assertTrue(readme.size() >= 10, "the reference has " + readme.size() + " java blocks");
+        assertEquals(examples.size(), readme.size(), "reference java blocks vs ReadmeExamples blocks");
         for (int i = 0; i < readme.size(); i++) {
-            assertEquals(examples.get(i), readme.get(i), "README java block " + (i + 1));
+            assertEquals(examples.get(i), readme.get(i), "reference java block " + (i + 1));
         }
+    }
+
+    /** The README's own blocks (the quick start and the options), and the quick start's run variant. */
+    @Test
+    void theShortReadmeJavaBlocksAreTheCompiledExamples() throws Exception {
+        List<String> readme = readmeBlocks("README.md");
+        List<String> examples = exampleBlocks("short");
+        assertEquals(2, examples.size(), "the short README's examples");
+        assertEquals(examples.size(), readme.size(), "README java blocks (the quick start and the options)");
+        List<String> code = readme;
+        for (int i = 0; i < examples.size(); i++) {
+            assertEquals(examples.get(i), code.get(i), "README java block " + (i + 1));
+        }
+        // the run variant is the quick start without its first line
+        String quick = code.get(0);
+        assertEquals(quick.substring(quick.indexOf('\n') + 1), exampleBlocks("short-run").get(0), "the quick start's run variant");
     }
 
     @Test
@@ -80,6 +96,7 @@ class ReadmeTest {
             fake.edit(f -> f.spendCaps = true);
             ReduClient client = Support.client(fake);
             ReadmeExamples.enabled(client);
+            assertEquals("https://console.redu.cloud", ReadmeExamples.shortOptions("key").baseUrl());
             Sandbox made = ReadmeExamples.create(client);
             assertTrue(made.isPublic());
             assertNotNull(ReadmeExamples.startCreate(client));
@@ -92,6 +109,9 @@ class ReadmeTest {
                     FakeRedu.ExecStep.fail(FakeRedu.OUTCOME_UNKNOWN), FakeRedu.ExecStep.ok())));
             ReadmeExamples.execAgain(client, id);
             assertEquals(2, fake.runsStarted); // the exec example's run, and this one's: never a second run of it
+            int before = client.sandboxes().list().size();
+            ReadmeExamples.shortQuickStartRun(client);
+            assertEquals(before, client.sandboxes().list().size(), "the short quick start deleted its sandbox");
             ReadmeExamples.publicName(client, id);
             ReadmeExamples.terminal(client, id);
             ReadmeExamples.extend(client, id);

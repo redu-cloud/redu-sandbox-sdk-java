@@ -8,12 +8,63 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Every java block of README.md, in its order, between "readme:begin" and "readme:end" comments. ReadmeTest checks
+ * Every java block of docs/reference.md, in its order, between "readme:begin" and "readme:end" comments, and every
+ * java block of README.md, in its order, between "short:begin" and "short:end" comments. ReadmeTest checks
  * that the README holds exactly these blocks, so the README's code is compiled with the tests; it runs every example
  * that needs no real credential against the fake. In the blocks, client is a ReduClient and id is a sandbox's id.
  */
 final class ReadmeExamples {
     private ReadmeExamples() {
+    }
+
+    /** The README's quick start. Compiled only: it reads REDU_API_KEY and calls production. */
+    static void shortQuickStart() {
+        // short:begin
+        ReduClient client = ReduClient.builder().build(); // reads REDU_API_KEY
+        Sandboxes sandboxes = client.sandboxes();
+
+        Sandbox sb = sandboxes.create(CreateSandboxInput.of("ubuntu-node"));
+        try {
+            ExecOutcome out = sandboxes.exec(sb.id(), ExecInput.command("echo hello"));
+            System.out.println(out.exitCode() + " " + out.stdout());
+
+            sandboxes.writeFile(sb.id(), "/tmp/note.txt", "hi".getBytes(StandardCharsets.UTF_8));
+            System.out.println(new String(sandboxes.readFile(sb.id(), "/tmp/note.txt"), StandardCharsets.UTF_8));
+        } finally {
+            sandboxes.delete(sb.id());
+        }
+        // short:end
+    }
+
+    /** The README's quick start without its first line (the client comes from the test), run against the fake. */
+    static void shortQuickStartRun(ReduClient client) {
+        // short-run:begin
+        Sandboxes sandboxes = client.sandboxes();
+
+        Sandbox sb = sandboxes.create(CreateSandboxInput.of("ubuntu-node"));
+        try {
+            ExecOutcome out = sandboxes.exec(sb.id(), ExecInput.command("echo hello"));
+            System.out.println(out.exitCode() + " " + out.stdout());
+
+            sandboxes.writeFile(sb.id(), "/tmp/note.txt", "hi".getBytes(StandardCharsets.UTF_8));
+            System.out.println(new String(sandboxes.readFile(sb.id(), "/tmp/note.txt"), StandardCharsets.UTF_8));
+        } finally {
+            sandboxes.delete(sb.id());
+        }
+        // short-run:end
+    }
+
+    /** The README's options (built only, never used to call). */
+    static ReduClient shortOptions(String key) {
+        // short:begin
+        ReduClient client = ReduClient.builder()
+                .apiKey(key)                              // default: REDU_API_KEY
+                .baseUrl("https://console.redu.cloud")    // default: REDU_API_BASE, else this
+                .requestTimeout(Duration.ofSeconds(120))
+                .maxRateLimitRetries(2)
+                .build();
+        // short:end
+        return client;
     }
 
     /** Compiled only: it reads REDU_API_KEY and calls production. */

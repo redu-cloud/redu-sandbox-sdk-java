@@ -6,7 +6,7 @@ package cloud.redu.sandbox;
  * templates built from container images, of secrets bound to hosts, of SSH and the terminals through the platform, of a
  * sandbox with no end, and of the account's free sandbox (the sandbox routes' own answers, with snapshot_in_progress,
  * resize_busy, egress_change_busy, lifecycle_busy, secrets_change_busy and ssh_keys_busy). Compare them with
- * {@link ReduException#is(String)}. Every other code of redu's is a string too: see the README's "Errors".
+ * {@link ReduException#is(String)}. Every other code of redu's is a string too: see the "Errors" section of docs/reference.md.
  *
  * <p>A take that ends in {@link #SNAPSHOT_OUTCOME_UNKNOWN} is not one that ends in {@link #SNAPSHOT_NOT_TAKEN}: the
  * first may have left a snapshot, the second promises nothing was kept.
